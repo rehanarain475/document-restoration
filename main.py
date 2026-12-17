@@ -38,7 +38,7 @@ def restore_document(path):
 
     gray, angle = straighten(resize_if_needed(to_gray(img)))
     stages = restore(gray)
-    enhanced = clahe(stages["corrected"], clip=1.0)     # gray version for reading
+    enhanced = clahe(stages["clean"], clip=1.0)     # gray version for reading
 
     RESULTS.mkdir(exist_ok=True)
     name = Path(path).stem
@@ -61,7 +61,7 @@ def draw_stages(img, stages):
              ("3. Noise removed", stages["denoised"]),
              ("4. Estimated background", stages["background"]),
              ("5. Background corrected", stages["corrected"]),
-             ("6. Sharpened", stages["sharp"]),
+             ("6. Stains removed, sharpened", stages["sharp"]),
              ("7. Threshold", stages["binary"]),
              ("8. Contours (red = removed)", boxes),
              ("9. Restored page", stages["final"])]

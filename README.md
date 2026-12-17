@@ -23,11 +23,12 @@ Put your own photos in `data/real`. All outputs are saved in `results`.
 1. Grayscale, enlarge pages with small letters, rotation correction
 2. Noise removal (Gaussian filter)
 3. Background correction (our own NumPy algorithm)
-4. Sharpening (CLAHE is used only for the gray reading version)
-5. Global (Otsu) threshold
-6. Opening and closing
-7. Contours: measure size and brightness of every mark
-8. Remove pale marks, such as text from the back of the page
+4. Stain removal: closing removes the letters and keeps the stains, then we divide by it
+5. Sharpening (CLAHE is used only for the gray reading version)
+6. Global (Otsu) threshold
+7. Opening and closing
+8. Contours: measure size and brightness of every mark
+9. Remove pale marks, such as text from the back of the page
 
 ## Files
 | File | Work |
@@ -46,12 +47,12 @@ Settings were chosen on pages 1 to 5. These results are from the other pages.
 
 | Page type | Simple threshold | Our pipeline |
 |---|---|---|
-| Real old pages (22) | 15.4 | 17.2 |
-| Salt and pepper noise | 16.9 | 25.3 |
-| Gaussian noise | 15.5 | 24.0 |
-| Uneven light | 4.4 | 29.1 |
-| Faded | 27.0 | 28.1 |
-| Blurred | 18.5 | 20.1 |
+| Real old pages (22) | 15.4 | 17.4 |
+| Salt and pepper noise | 16.9 | 25.6 |
+| Gaussian noise | 15.5 | 23.9 |
+| Uneven light | 4.4 | 28.7 |
+| Faded | 27.0 | 27.3 |
+| Blurred | 18.5 | 21.5 |
 
 ## Dataset (92 test images)
 - **27 real old printed pages** with ground truth from DIBCO 2009, 2011, 2013 and 2017

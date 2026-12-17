@@ -112,7 +112,8 @@ def experiment_5():
 def experiment_6():
     """Choose the settings on pages 1 to 5. Change one setting at a time."""
     tests = {"NOISE_FILTER": ["none", "gaussian", "median"], "NOISE_KERNEL": [3, 5, 7], "BLOCK_SIZE": [20, 40, 80, 160],
-             "PAPER_PERCENTILE": [50, 70, 90], "SHARPEN_AMOUNT": [0, 0.5, 1, 1.5],
+             "PAPER_PERCENTILE": [50, 70, 90], "STAIN_KERNEL": [0, 0.4, 0.6, 0.8, 1.1],
+             "SHARPEN_AMOUNT": [0, 0.5, 1, 1.5],
              "MORPH_KERNEL": [1, 2, 3, 4],
              "PALE_LIMIT": [0.1, 0.2, 0.3, 0.4, 1.0]}
     rows = []

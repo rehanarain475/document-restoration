@@ -10,6 +10,8 @@ NOISE_KERNEL = 3              # odd number: 3, 5, 7
 BLOCK_SIZE = 40               # block size of the background correction
 PAPER_PERCENTILE = 90         # bright value in a block that is taken as paper
 
+STAIN_KERNEL = 0.6            # closing kernel = 0.6 x letter height, 0 = no stain removal
+
 SHARPEN_AMOUNT = 0.5          # 0 = no sharpening, higher = thinner and sharper letters
 
 THRESHOLD = "global"          # "global", "adaptive mean" or "adaptive gaussian"

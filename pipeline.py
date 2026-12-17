@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 
 import settings
-from features import find_shapes, remove_pale_shapes
+from features import find_shapes, letter_height, remove_pale_shapes
 
 
 # ---------- Step 1: preprocessing ----------
@@ -113,7 +113,23 @@ def correct_background(img, block=None):
     return divide_background(img, estimate_background(img, block))
 
 
-# ---------- Step 4: sharpening and contrast ----------
+# ---------- Step 4: stain removal ----------
+def remove_stains(corrected):
+    """Remove small dark stains that are left after the background correction.
+    The lines of a letter are thin and a stain is wide. Closing with a kernel that is
+    wider than the lines removes the letters and keeps the stains. We divide by it."""
+    if settings.STAIN_KERNEL == 0:
+        return corrected
+    binary = morphology(threshold(sharpen(corrected)))
+    height = letter_height(find_shapes(binary, corrected))
+    size = int(np.clip(settings.STAIN_KERNEL * height, 11, 151))
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))
+    stains = cv2.morphologyEx(cv2.GaussianBlur(corrected, (5, 5), 0), cv2.MORPH_CLOSE, kernel)
+    stains = cv2.GaussianBlur(stains, (0, 0), 0.3 * size)
+    return divide_background(corrected, stains)
+
+
+# ---------- Step 5: sharpening and contrast ----------
 def sharpen(img, amount=None):
     """Unsharp mask: add the difference between the page and its blurred copy.
     This opens the small holes inside letters like e and a."""
@@ -127,7 +143,7 @@ def clahe(img, clip=2.0):
     return cv2.createCLAHE(clipLimit=clip, tileGridSize=(8, 8)).apply(img)
 
 
-# ---------- Step 5: thresholding ----------
+# ---------- Step 6: thresholding ----------
 def threshold(img, method=None):
     method = method or settings.THRESHOLD
     if method == "global":          # Otsu finds one value for the whole page
@@ -140,7 +156,7 @@ def threshold(img, method=None):
                                  settings.ADAPTIVE_BLOCK, settings.ADAPTIVE_C)
 
 
-# ---------- Step 6: opening and closing ----------
+# ---------- Step 7: opening and closing ----------
 # A 2x2 kernel has no centre pixel. Opposite anchors stop the image from moving.
 def opening(img, size):
     kernel = np.ones((size, size), np.uint8)
@@ -169,10 +185,11 @@ def restore(gray, noise=None, block=None):
     stages["denoised"] = remove_noise(gray, noise)
     stages["background"] = estimate_background(stages["denoised"], block)
     stages["corrected"] = divide_background(stages["denoised"], stages["background"])
-    stages["sharp"] = sharpen(stages["corrected"])
+    stages["clean"] = remove_stains(stages["corrected"])
+    stages["sharp"] = sharpen(stages["clean"])
     stages["binary"] = threshold(stages["sharp"])
     stages["morphology"] = morphology(stages["binary"])
-    shapes = find_shapes(stages["morphology"], stages["corrected"])     # step 7
+    shapes = find_shapes(stages["morphology"], stages["clean"])         # step 8
     stages["shapes"] = shapes
-    stages["final"] = remove_pale_shapes(stages["morphology"], shapes)  # step 8
+    stages["final"] = remove_pale_shapes(stages["morphology"], shapes)  # step 9
     return stages

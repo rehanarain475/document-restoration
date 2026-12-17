@@ -54,7 +54,7 @@ def show_stages(original, stages):
              ("3. Noise removed", stages["denoised"]),
              ("4. Estimated background", stages["background"].astype(np.uint8)),
              ("5. Background corrected", stages["corrected"]),
-             ("6. Sharpened", stages["sharp"]),
+             ("6. Stains removed, sharpened", stages["sharp"]),
              ("7. Threshold", stages["binary"]),
              ("8. Contours (red = removed)", draw_shapes(stages["morphology"], stages["shapes"])),
              ("9. Restored page", stages["final"])]
@@ -86,8 +86,8 @@ with result:
 with all_stages:
     show_stages(original, stages)
 with reading:
-    st.write("Background corrected page with CLAHE. It keeps soft gray details.")
-    st.image(clahe(stages["corrected"], clip=1.0))
+    st.write("Page without stains and shadows, with CLAHE. It keeps soft gray details.")
+    st.image(clahe(stages["clean"], clip=1.0))
 
 st.subheader("Page details")
 details = {"Rotation corrected": f"{angle}°", **summary(stages)}
