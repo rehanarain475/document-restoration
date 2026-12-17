@@ -1,0 +1,9 @@
+Noise,Filter,MSE,PSNR,SSIM,Time (ms)
+saltpepper,none,1702.811,15.849,0.436,0.004
+saltpepper,gaussian,869.315,19.079,0.514,0.317
+saltpepper,median,469.216,22.136,0.913,0.156
+saltpepper,bilateral,1642.539,16.0,0.476,0.782
+gaussian,none,1852.965,15.491,0.238,0.007
+gaussian,gaussian,1259.569,17.3,0.446,0.36
+gaussian,median,879.829,19.005,0.433,0.17
+gaussian,bilateral,1288.615,17.12,0.324,1.05

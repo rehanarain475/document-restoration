@@ -1,0 +1,54 @@
+# Old Document Image Restoration
+
+This project cleans old printed pages that have stains, shadows, noise or faded text.
+It uses digital image processing only (Python, OpenCV and NumPy), without machine learning.
+
+**Group:** Muhammad Rehan (01-134232-251), Malik Farhan Saleem (01-134232-248)
+**Course:** CEN 444 Digital Image Processing Lab, BSCS 7A, Bahria University Islamabad (H-11 Campus)
+
+![Stages](results/old_08_stages.png)
+
+## Install (only once)
+    pip install -r requirements.txt
+
+## Run
+    python main.py                          select an image
+    python main.py data/old/old_08.png      or give the path
+    python experiments.py                   run all experiments
+
+Put your own photos in `data/real`. All outputs are saved in `results`.
+
+## Pipeline
+1. Grayscale, resize and rotation correction
+2. Noise removal (median filter)
+3. Background correction (our own NumPy algorithm)
+4. CLAHE, only for the gray reading version
+5. Global (Otsu) threshold
+6. Opening and closing
+7. Contours: measure size, shape and brightness of every mark
+8. Remove pale marks, such as text from the back of the page
+
+## Files
+| File | Work |
+|---|---|
+| `main.py` | Restores one page and shows every stage |
+| `settings.py` | All values that can be changed |
+| `pipeline.py` | Image processing steps |
+| `features.py` | Contour features |
+| `metrics.py` | MSE, PSNR, SSIM, precision, recall and F1 |
+| `dataset.py` | Loads the pages and makes the damaged pages |
+| `experiments.py` | Compares methods and settings |
+
+## Results (average PSNR in dB on pages 6 to 13)
+| Page type | Simple threshold | Our pipeline |
+|---|---|---|
+| Real old pages | 16.2 | 16.9 |
+| Salt and pepper noise | 16.9 | 25.3 |
+| Gaussian noise | 15.5 | 21.5 |
+| Uneven light | 4.4 | 27.6 |
+| Faded | 27.0 | 25.2 |
+| Blurred | 18.5 | 18.2 |
+
+## Dataset
+13 machine printed pages with ground truth from DIBCO 2009 and DIBCO 2011
+(Document Image Binarization Contest), and 65 pages that we damaged ourselves.

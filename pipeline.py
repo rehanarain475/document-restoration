@@ -1,0 +1,157 @@
+"""All image processing steps of the project. The values come from settings.py."""
+import cv2
+import numpy as np
+
+import settings
+from features import find_shapes, remove_pale_shapes
+
+
+# ---------- Step 1: preprocessing ----------
+def to_gray(img, channel=None):
+    """Get one brightness channel from a color (BGR) image."""
+    channel = channel or settings.COLOR_CHANNEL
+    if channel == "lab":
+        return cv2.cvtColor(img, cv2.COLOR_BGR2LAB)[:, :, 0]
+    if channel == "hsv":
+        return cv2.cvtColor(img, cv2.COLOR_BGR2HSV)[:, :, 2]
+    return cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+
+def resize_if_needed(gray):
+    """Enlarge very small pages and shrink very large ones."""
+    width = gray.shape[1]
+    if width < 600:
+        return cv2.resize(gray, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
+    if width > 2000:
+        scale = 2000 / width
+        return cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    return gray
+
+
+def rotate(img, angle, border=cv2.BORDER_REPLICATE):
+    h, w = img.shape
+    matrix = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1)
+    return cv2.warpAffine(img, matrix, (w, h), borderMode=border)
+
+
+def find_angle(gray):
+    """Try small angles. When text lines are straight, rows change sharply
+    between text and empty space, so we keep the angle with the sharpest change."""
+    text = 255 - threshold(correct_background(gray), "global")
+    best_angle, best_score = 0, 0
+    for angle in np.arange(-5, 5.5, 0.5):
+        rows = rotate(text, angle, cv2.BORDER_CONSTANT).sum(axis=1, dtype=float)
+        score = np.sum(np.diff(rows) ** 2)
+        if score > best_score:
+            best_angle, best_score = float(angle), score
+    return best_angle
+
+
+def straighten(gray):
+    angle = find_angle(gray)
+    return (rotate(gray, angle) if angle != 0 else gray), angle
+
+
+# ---------- Step 2: noise removal ----------
+def remove_noise(img, method=None, kernel=None):
+    method = method or settings.NOISE_FILTER
+    kernel = kernel or settings.NOISE_KERNEL
+    if method == "median":          # middle value of the neighbours
+        return cv2.medianBlur(img, kernel)
+    if method == "gaussian":        # weighted average of the neighbours
+        return cv2.GaussianBlur(img, (kernel, kernel), 0)
+    if method == "bilateral":       # average of neighbours with similar brightness
+        return cv2.bilateralFilter(img, kernel, 50, 50)
+    return img
+
+
+# ---------- Step 3: background correction (our own NumPy algorithm) ----------
+def estimate_background(img, block=None):
+    """Find the paper brightness in every block and join the blocks smoothly."""
+    block = block or settings.BLOCK_SIZE
+    h, w = img.shape
+    rows = int(np.ceil(h / block))
+    cols = int(np.ceil(w / block))
+
+    # paper is brighter than ink, so a high percentile is the paper brightness
+    grid = np.zeros((rows, cols))
+    for r in range(rows):
+        for c in range(cols):
+            part = img[r * block:(r + 1) * block, c * block:(c + 1) * block]
+            grid[r, c] = np.percentile(part, settings.PAPER_PERCENTILE)
+
+    # interpolate along the width, then along the height
+    x_centre = np.arange(cols) * block + block / 2
+    y_centre = np.arange(rows) * block + block / 2
+    wide = np.zeros((rows, w))
+    for r in range(rows):
+        wide[r] = np.interp(np.arange(w), x_centre, grid[r])
+    background = np.zeros((h, w))
+    for x in range(w):
+        background[:, x] = np.interp(np.arange(h), y_centre, wide[:, x])
+    return background
+
+
+def divide_background(img, background):
+    """Divide by the background, so stains and shadows become white."""
+    background = np.maximum(background, 1)      # avoid divide by zero
+    return np.clip(img / background * 255, 0, 255).astype(np.uint8)
+
+
+def correct_background(img, block=None):
+    return divide_background(img, estimate_background(img, block))
+
+
+# ---------- Step 4: contrast enhancement (for the gray reading version) ----------
+def clahe(img, clip=2.0):
+    return cv2.createCLAHE(clipLimit=clip, tileGridSize=(8, 8)).apply(img)
+
+
+# ---------- Step 5: thresholding ----------
+def threshold(img, method=None, C=None):
+    method = method or settings.THRESHOLD
+    C = settings.ADAPTIVE_C if C is None else C
+    if method == "global":          # Otsu finds one value for the whole page
+        return cv2.threshold(img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]
+    if method == "adaptive mean":
+        kind = cv2.ADAPTIVE_THRESH_MEAN_C
+    else:
+        kind = cv2.ADAPTIVE_THRESH_GAUSSIAN_C
+    return cv2.adaptiveThreshold(img, 255, kind, cv2.THRESH_BINARY, settings.ADAPTIVE_BLOCK, C)
+
+
+# ---------- Step 6: opening and closing ----------
+# A 2x2 kernel has no centre pixel. Opposite anchors stop the image from moving.
+def opening(img, size):
+    kernel = np.ones((size, size), np.uint8)
+    img = cv2.erode(img, kernel, anchor=(0, 0))
+    return cv2.dilate(img, kernel, anchor=(size - 1, size - 1))
+
+
+def closing(img, size):
+    kernel = np.ones((size, size), np.uint8)
+    img = cv2.dilate(img, kernel, anchor=(0, 0))
+    return cv2.erode(img, kernel, anchor=(size - 1, size - 1))
+
+
+def morphology(binary, size=None):
+    size = size or settings.MORPH_KERNEL
+    text = 255 - binary             # morphology works on white objects
+    text = opening(text, size)      # removes tiny spots
+    text = closing(text, size)      # fills tiny gaps in letters
+    return 255 - text
+
+
+# ---------- Full pipeline ----------
+def restore(gray, noise=None, block=None):
+    """Run all steps and return the result of every stage."""
+    stages = {"gray": gray}
+    stages["denoised"] = remove_noise(gray, noise)
+    stages["background"] = estimate_background(stages["denoised"], block)
+    stages["corrected"] = divide_background(stages["denoised"], stages["background"])
+    stages["binary"] = threshold(stages["corrected"])
+    stages["morphology"] = morphology(stages["binary"])
+    shapes = find_shapes(stages["morphology"], stages["corrected"])     # step 7
+    stages["shapes"] = shapes
+    stages["final"] = remove_pale_shapes(stages["morphology"], shapes)  # step 8
+    return stages

@@ -1,0 +1,7 @@
+Page,Method,Text contrast,Paper variation,PSNR after threshold,Time (ms)
+faded,none,67.065,7.397,27.034,0.002
+faded,hist. equalization,131.889,65.246,4.446,0.406
+faded,CLAHE,94.979,17.984,17.944,2.052
+old,none,117.262,17.281,16.613,0.002
+old,hist. equalization,130.244,68.221,4.186,0.522
+old,CLAHE,133.672,34.595,9.709,2.336
