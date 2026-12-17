@@ -19,13 +19,13 @@ It uses digital image processing only (Python, OpenCV and NumPy), without machin
 Put your own photos in `data/real`. All outputs are saved in `results`.
 
 ## Pipeline
-1. Grayscale, resize and rotation correction
-2. Noise removal (median filter)
+1. Grayscale, enlarge pages with small letters, rotation correction
+2. Noise removal (Gaussian filter)
 3. Background correction (our own NumPy algorithm)
-4. CLAHE, only for the gray reading version
+4. Sharpening (CLAHE is used only for the gray reading version)
 5. Global (Otsu) threshold
 6. Opening and closing
-7. Contours: measure size, shape and brightness of every mark
+7. Contours: measure size and brightness of every mark
 8. Remove pale marks, such as text from the back of the page
 
 ## Files
@@ -44,12 +44,12 @@ Settings were chosen on pages 1 to 5. These results are from the other pages.
 
 | Page type | Simple threshold | Our pipeline |
 |---|---|---|
-| Real old pages (22) | 15.4 | 17.0 |
+| Real old pages (22) | 15.4 | 17.2 |
 | Salt and pepper noise | 16.9 | 25.3 |
-| Gaussian noise | 15.5 | 21.5 |
-| Uneven light | 4.4 | 27.6 |
-| Faded | 27.0 | 25.2 |
-| Blurred | 18.5 | 18.2 |
+| Gaussian noise | 15.5 | 24.0 |
+| Uneven light | 4.4 | 29.1 |
+| Faded | 27.0 | 28.1 |
+| Blurred | 18.5 | 20.1 |
 
 ## Dataset (92 test images)
 - **27 real old printed pages** with ground truth from DIBCO 2009, 2011, 2013 and 2017

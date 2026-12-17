@@ -4,11 +4,13 @@ COLOR_CHANNEL = "gray"        # "gray", "lab" (L channel) or "hsv" (V channel)
 
 MIN_LETTER_HEIGHT = 20        # pages with smaller letters are enlarged (in pixels)
 
-NOISE_FILTER = "median"       # "median", "gaussian", "bilateral" or "none"
+NOISE_FILTER = "gaussian"     # "gaussian", "median", "bilateral" or "none"
 NOISE_KERNEL = 3              # odd number: 3, 5, 7
 
 BLOCK_SIZE = 40               # block size of the background correction
 PAPER_PERCENTILE = 90         # bright value in a block that is taken as paper
+
+SHARPEN_AMOUNT = 0.5          # 0 = no sharpening, higher = thinner and sharper letters
 
 THRESHOLD = "global"          # "global", "adaptive mean" or "adaptive gaussian"
 ADAPTIVE_BLOCK = 101          # odd number, only for adaptive methods

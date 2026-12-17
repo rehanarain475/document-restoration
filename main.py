@@ -49,19 +49,19 @@ def restore_document(path):
     for feature, value in summary(stages).items():
         print(f"{feature}: {value}")
 
-    figure = draw_stages(img, stages, enhanced)
+    figure = draw_stages(img, stages)
     figure.savefig(RESULTS / f"{name}_stages.png", dpi=130)
     print("Saved in:", RESULTS)
 
 
-def draw_stages(img, stages, enhanced):
+def draw_stages(img, stages):
     boxes = draw_shapes(stages["morphology"], stages["shapes"])
     pages = [("1. Original", cv2.cvtColor(img, cv2.COLOR_BGR2RGB)),
              ("2. Grayscale and straight", stages["gray"]),
              ("3. Noise removed", stages["denoised"]),
              ("4. Estimated background", stages["background"]),
              ("5. Background corrected", stages["corrected"]),
-             ("6. Enhanced for reading (CLAHE)", enhanced),
+             ("6. Sharpened", stages["sharp"]),
              ("7. Threshold", stages["binary"]),
              ("8. Contours (red = removed)", boxes),
              ("9. Restored page", stages["final"])]

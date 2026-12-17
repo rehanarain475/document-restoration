@@ -113,8 +113,17 @@ def correct_background(img, block=None):
     return divide_background(img, estimate_background(img, block))
 
 
-# ---------- Step 4: contrast enhancement (for the gray reading version) ----------
+# ---------- Step 4: sharpening and contrast ----------
+def sharpen(img, amount=None):
+    """Unsharp mask: add the difference between the page and its blurred copy.
+    This opens the small holes inside letters like e and a."""
+    amount = settings.SHARPEN_AMOUNT if amount is None else amount
+    blurred = cv2.GaussianBlur(img, (0, 0), 3)
+    return cv2.addWeighted(img, 1 + amount, blurred, -amount, 0)
+
+
 def clahe(img, clip=2.0):
+    """Local contrast. Used only for the gray reading version."""
     return cv2.createCLAHE(clipLimit=clip, tileGridSize=(8, 8)).apply(img)
 
 
@@ -160,7 +169,8 @@ def restore(gray, noise=None, block=None):
     stages["denoised"] = remove_noise(gray, noise)
     stages["background"] = estimate_background(stages["denoised"], block)
     stages["corrected"] = divide_background(stages["denoised"], stages["background"])
-    stages["binary"] = threshold(stages["corrected"])
+    stages["sharp"] = sharpen(stages["corrected"])
+    stages["binary"] = threshold(stages["sharp"])
     stages["morphology"] = morphology(stages["binary"])
     shapes = find_shapes(stages["morphology"], stages["corrected"])     # step 7
     stages["shapes"] = shapes
