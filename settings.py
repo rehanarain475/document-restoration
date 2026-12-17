@@ -10,7 +10,7 @@ PAPER_PERCENTILE = 90         # bright value in a block that is taken as paper
 
 THRESHOLD = "global"          # "global", "adaptive mean" or "adaptive gaussian"
 ADAPTIVE_BLOCK = 101          # odd number, only for adaptive methods
-ADAPTIVE_C = 25               # only for adaptive methods
+ADAPTIVE_C = 35               # only for adaptive methods
 
 MORPH_KERNEL = 2              # size of the opening and closing kernel
 

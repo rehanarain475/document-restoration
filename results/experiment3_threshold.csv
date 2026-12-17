@@ -1,7 +1,7 @@
 Background corrected,Method,PSNR even light,PSNR uneven light,PSNR old pages,Time (ms)
-no,global,18.499,4.381,16.168,0.445
-no,adaptive mean,16.569,27.684,15.897,1.517
-no,adaptive gaussian,17.426,27.833,15.027,12.739
-yes,global,18.555,32.671,16.234,0.672
-yes,adaptive mean,17.684,27.804,15.24,1.48
-yes,adaptive gaussian,19.766,29.651,14.875,10.756
+no,global,18.499,4.381,16.168,0.483
+no,adaptive mean,16.569,27.684,15.897,1.22
+no,adaptive gaussian,18.663,26.024,15.355,11.708
+yes,global,18.555,32.671,16.234,0.468
+yes,adaptive mean,16.544,24.399,14.447,0.936
+yes,adaptive gaussian,18.637,28.193,14.371,11.106

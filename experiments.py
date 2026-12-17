@@ -29,20 +29,6 @@ def save(table, name, title):
     print(f"\n{title}\n{table.to_string()}")
 
 
-def choose_settings():
-    rows = []
-    for noise in ["none", "gaussian", "median"]:
-        for block in [20, 40, 80]:
-            old = [psnr(gt, restore(img, noise, block)["final"])
-                   for gt, img in (load_pair("old", i) for i in TUNE)]
-            damaged = [psnr(gt, restore(img, noise, block)["final"])
-                       for gt, img in (load_pair(k, i) for i in TUNE for k in DAMAGE)]
-            rows.append([noise, block, np.mean(old), np.mean(damaged)])
-    table = pd.DataFrame(rows, columns=["Filter", "Block", "PSNR old", "PSNR damaged"])
-    table["Average"] = (table["PSNR old"] + table["PSNR damaged"]) / 2
-    save(table.set_index(["Filter", "Block"]), "settings", "Choosing the settings (pages 1 to 5)")
-
-
 def experiment_1():
     rows = []
     for kind in ["saltpepper", "gaussian"]:
@@ -75,30 +61,17 @@ def experiment_2():
          "experiment2_contrast", "Experiment 2: Histogram equalization vs CLAHE")
 
 
-def threshold_input(kind, i, correct):
-    gt, img = load_pair(kind, i)
-    return gt, correct_background(img) if correct else img
-
-
-def best_C(method, correct):
-    """Choose the C value of adaptive thresholding on pages 1 to 5."""
-    scores = {}
-    for C in [5, 15, 25, 35, 45]:
-        pairs = [threshold_input(k, i, correct) for k in ["uneven", "old"] for i in TUNE]
-        scores[C] = np.mean([psnr(gt, threshold(img, method, C=C)) for gt, img in pairs])
-    return max(scores, key=scores.get)
-
-
 def experiment_3():
     rows = []
     for correct in [False, True]:
         for method in ["global", "adaptive mean", "adaptive gaussian"]:
-            C = 0 if method == "global" else best_C(method, correct)
             for i in TEST:
                 row = ["yes" if correct else "no", method]
                 for kind in ["blur", "uneven", "old"]:
-                    gt, img = threshold_input(kind, i, correct)
-                    out, ms = timed(threshold, img, method, C=C)
+                    gt, img = load_pair(kind, i)
+                    if correct:
+                        img = correct_background(img)
+                    out, ms = timed(threshold, img, method)
                     row.append(psnr(gt, out))
                 rows.append(row + [ms])
     table = pd.DataFrame(rows, columns=["Background corrected", "Method", "PSNR even light",
@@ -136,8 +109,8 @@ def experiment_5():
 
 
 def experiment_6():
-    """Change one setting at a time and keep the others the same."""
-    tests = {"NOISE_KERNEL": [3, 5, 7], "BLOCK_SIZE": [20, 40, 80, 160],
+    """Choose the settings on pages 1 to 5. Change one setting at a time."""
+    tests = {"NOISE_FILTER": ["none", "gaussian", "median"], "NOISE_KERNEL": [3, 5, 7], "BLOCK_SIZE": [20, 40, 80, 160],
              "PAPER_PERCENTILE": [50, 70, 90], "MORPH_KERNEL": [1, 2, 3, 4],
              "PALE_LIMIT": [0.1, 0.2, 0.3, 0.4, 1.0]}
     rows = []
@@ -147,12 +120,12 @@ def experiment_6():
             setattr(settings, name, value)
             row = [name, str(value)]
             for kind in ["old", "saltpepper", "uneven"]:
-                pairs = [load_pair(kind, i) for i in TEST]
+                pairs = [load_pair(kind, i) for i in TUNE]
                 row.append(np.mean([psnr(gt, restore(img)["final"]) for gt, img in pairs]))
             rows.append(row)
         setattr(settings, name, original)
     table = pd.DataFrame(rows, columns=["Setting", "Value", "PSNR old", "PSNR saltpepper", "PSNR uneven"])
-    save(table.set_index(["Setting", "Value"]), "experiment6_settings", "Experiment 6: Changing the settings")
+    save(table.set_index(["Setting", "Value"]), "experiment6_settings", "Experiment 6: Choosing the settings (pages 1 to 5)")
 
 
 def hard_cases(gt):
@@ -164,13 +137,9 @@ def hard_cases(gt):
     dots[r < 0.1] = 0
     dots[r > 0.9] = 255
     grain = np.random.normal(0, 3, gt.shape)
-    covered = gt.copy()
-    h, w = gt.shape
-    covered[h // 3:h // 2, w // 3:w // 2] = 90      # something lies on the page
     return {"very low light": np.clip(10 + gt * 0.12 + grain, 0, 255).astype(np.uint8),
             "motion blur": cv2.filter2D(gt, -1, motion),
-            "20% noise dots": dots,
-            "covered part": covered}
+            "20% noise dots": dots}
 
 
 def experiment_7():
@@ -194,7 +163,6 @@ if __name__ == "__main__":
     RESULTS.mkdir(exist_ok=True)
     print("Making the damaged pages...")
     make_damaged_pages()
-    choose_settings()
     experiment_1()
     experiment_2()
     experiment_3()

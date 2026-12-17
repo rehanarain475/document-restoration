@@ -21,9 +21,6 @@ def find_shapes(binary, corrected):
         ink = (mask > 0) & (text[y:y + h, x:x + w] > 0)
         shapes.append({
             "contour": contour, "x": x, "y": y, "width": w, "height": h,
-            "area": int(ink.sum()),
-            "aspect ratio": w / h,
-            "fill": ink.sum() / (w * h),
             "brightness": corrected[y:y + h, x:x + w][ink].mean(),
         })
     mark_pale_shapes(shapes)

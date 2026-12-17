@@ -2,6 +2,5 @@ Case,PSNR global,PSNR pipeline,Precision,Recall,F1
 very low light,59.383,28.037,0.987,0.994,0.991
 motion blur,14.498,14.422,0.721,0.992,0.83
 20% noise dots,9.994,20.971,0.958,0.956,0.957
-covered part,16.554,20.536,0.972,0.931,0.95
 rotated 3 degrees,8.797,8.793,0.333,0.334,0.334
 "rotated, then straightened",14.837,14.547,0.704,0.729,0.716

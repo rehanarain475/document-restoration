@@ -108,16 +108,16 @@ def clahe(img, clip=2.0):
 
 
 # ---------- Step 5: thresholding ----------
-def threshold(img, method=None, C=None):
+def threshold(img, method=None):
     method = method or settings.THRESHOLD
-    C = settings.ADAPTIVE_C if C is None else C
     if method == "global":          # Otsu finds one value for the whole page
         return cv2.threshold(img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)[1]
     if method == "adaptive mean":
         kind = cv2.ADAPTIVE_THRESH_MEAN_C
     else:
         kind = cv2.ADAPTIVE_THRESH_GAUSSIAN_C
-    return cv2.adaptiveThreshold(img, 255, kind, cv2.THRESH_BINARY, settings.ADAPTIVE_BLOCK, C)
+    return cv2.adaptiveThreshold(img, 255, kind, cv2.THRESH_BINARY,
+                                 settings.ADAPTIVE_BLOCK, settings.ADAPTIVE_C)
 
 
 # ---------- Step 6: opening and closing ----------
