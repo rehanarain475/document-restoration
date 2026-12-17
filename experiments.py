@@ -7,13 +7,17 @@ import numpy as np
 import pandas as pd
 
 import settings
-from dataset import DAMAGE, load_color, load_pair, make_damaged_pages
+from dataset import DAMAGE, DAMAGED_PAGES, OLD_PAGES, load_color, load_pair, make_damaged_pages
 from metrics import mse, precision_recall_f1, psnr, ssim
 from pipeline import clahe, correct_background, remove_noise, restore, rotate, straighten, threshold, to_gray
 
 RESULTS = Path(__file__).parent / "results"
 TUNE = range(1, 6)          # pages used to choose the settings
-TEST = range(6, 14)         # pages used for the results
+
+
+def test_pages(kind):
+    """Pages used for the results: all pages after page 5."""
+    return OLD_PAGES[5:] if kind == "old" else DAMAGED_PAGES[5:]
 
 
 def timed(function, *args, **kwargs):
@@ -33,7 +37,7 @@ def experiment_1():
     rows = []
     for kind in ["saltpepper", "gaussian"]:
         for method in ["none", "gaussian", "median", "bilateral"]:
-            for i in TEST:
+            for i in test_pages(kind):
                 gt, img = load_pair(kind, i)
                 out, ms = timed(remove_noise, img, method)
                 rows.append([kind, method, mse(gt, out), psnr(gt, out), ssim(gt, out), ms])
@@ -47,7 +51,7 @@ def experiment_2():
     rows = []
     for kind in ["faded", "old"]:
         for name, method in methods.items():
-            for i in TEST:
+            for i in test_pages(kind):
                 gt, img = load_pair(kind, i)
                 if kind == "old":
                     img = correct_background(remove_noise(img))
@@ -63,27 +67,24 @@ def experiment_2():
 
 def experiment_3():
     rows = []
-    for correct in [False, True]:
+    for correct in ["no", "yes"]:
         for method in ["global", "adaptive mean", "adaptive gaussian"]:
-            for i in TEST:
-                row = ["yes" if correct else "no", method]
-                for kind in ["blur", "uneven", "old"]:
+            for kind in ["blur", "uneven", "old"]:
+                for i in test_pages(kind):
                     gt, img = load_pair(kind, i)
-                    if correct:
+                    if correct == "yes":
                         img = correct_background(img)
-                    out, ms = timed(threshold, img, method)
-                    row.append(psnr(gt, out))
-                rows.append(row + [ms])
-    table = pd.DataFrame(rows, columns=["Background corrected", "Method", "PSNR even light",
-                                        "PSNR uneven light", "PSNR old pages", "Time (ms)"])
-    save(table.groupby(["Background corrected", "Method"], sort=False).mean(),
+                    rows.append([correct, method, f"PSNR {kind}", psnr(gt, threshold(img, method))])
+    table = pd.DataFrame(rows, columns=["Background corrected", "Method", "Page", "PSNR"])
+    save(table.pivot_table(index=["Background corrected", "Method"], columns="Page",
+                           values="PSNR", sort=False),
          "experiment3_threshold", "Experiment 3: Global vs adaptive thresholding")
 
 
 def experiment_4():
     rows = []
     for kind in ["old"] + DAMAGE:
-        for i in TEST:
+        for i in test_pages(kind):
             gt, img = load_pair(kind, i)
             stages, ms = timed(restore, img)
             final = stages["final"]
@@ -99,7 +100,7 @@ def experiment_4():
 def experiment_5():
     rows = []
     for channel in ["gray", "lab", "hsv"]:
-        for i in TEST:
+        for i in test_pages("old"):
             gt, _ = load_pair("old", i)
             final = restore(to_gray(load_color(i), channel))["final"]
             rows.append([channel, psnr(gt, final), precision_recall_f1(gt, final)[2]])
@@ -145,7 +146,7 @@ def hard_cases(gt):
 def experiment_7():
     np.random.seed(2)
     rows = []
-    for i in TEST:
+    for i in test_pages("damaged"):
         gt, _ = load_pair("old", i)
         for name, img in hard_cases(gt).items():
             final = restore(img)["final"]

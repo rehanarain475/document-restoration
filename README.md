@@ -39,16 +39,20 @@ Put your own photos in `data/real`. All outputs are saved in `results`.
 | `dataset.py` | Loads the pages and makes the damaged pages |
 | `experiments.py` | Compares methods and settings |
 
-## Results (average PSNR in dB on pages 6 to 13)
+## Results (average PSNR in dB)
+Settings were chosen on pages 1 to 5. These results are from the other pages.
+
 | Page type | Simple threshold | Our pipeline |
 |---|---|---|
-| Real old pages | 16.2 | 16.9 |
+| Real old pages (22) | 15.4 | 17.0 |
 | Salt and pepper noise | 16.9 | 25.3 |
 | Gaussian noise | 15.5 | 21.5 |
 | Uneven light | 4.4 | 27.6 |
 | Faded | 27.0 | 25.2 |
 | Blurred | 18.5 | 18.2 |
 
-## Dataset
-13 machine printed pages with ground truth from DIBCO 2009 and DIBCO 2011
-(Document Image Binarization Contest), and 65 pages that we damaged ourselves.
+## Dataset (92 test images)
+- **27 real old printed pages** with ground truth from DIBCO 2009, 2011, 2013 and 2017
+  (Document Image Binarization Contest). Handwritten and repeated pages are not used.
+- **65 damaged pages** made by us: clean versions of pages 1 to 13, damaged in 5 ways.
+  Run `experiments.py` to make them.

@@ -5,7 +5,8 @@ import cv2
 import numpy as np
 
 DATA = Path(__file__).parent / "data"
-PAGES = range(1, 14)        # 13 old pages from DIBCO 2009 and DIBCO 2011
+OLD_PAGES = range(1, 28)        # 27 real old pages from DIBCO 2009, 2011, 2013 and 2017
+DAMAGED_PAGES = range(1, 14)    # clean versions of pages 1 to 13 are damaged by us
 DAMAGE = ["saltpepper", "gaussian", "faded", "blur", "uneven"]
 
 
@@ -32,7 +33,7 @@ def make_damaged_pages():
     """Damage every clean page in 5 ways (13 x 5 = 65 images)."""
     (DATA / "degraded").mkdir(exist_ok=True)
     np.random.seed(1)       # same random noise every time
-    for i in PAGES:
+    for i in DAMAGED_PAGES:
         clean = load(DATA / "gt" / f"gt_{i:02d}.png")
         h, w = clean.shape
 

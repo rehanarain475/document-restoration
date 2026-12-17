@@ -17,14 +17,25 @@ def to_gray(img, channel=None):
     return cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
 
+def small_letter_height(gray):
+    """Middle height of the shapes on the page, without dots and very big shapes."""
+    text = 255 - threshold(correct_background(gray), "global")
+    contours, _ = cv2.findContours(text, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    heights = [cv2.boundingRect(c)[3] for c in contours]
+    heights = [h for h in heights if 5 <= h < gray.shape[0] / 3]
+    return np.median(heights) if heights else settings.MIN_LETTER_HEIGHT
+
+
 def resize_if_needed(gray):
-    """Enlarge very small pages and shrink very large ones."""
+    """Shrink very large pages and enlarge pages with very small letters."""
     width = gray.shape[1]
-    if width < 600:
-        return cv2.resize(gray, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
-    if width > 2000:
-        scale = 2000 / width
-        return cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    if width > 2500:
+        scale = 2500 / width
+        gray = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    scale = int(np.ceil(settings.MIN_LETTER_HEIGHT / small_letter_height(gray)))
+    scale = min(scale, 4)
+    if scale > 1:
+        gray = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
     return gray
 
 

@@ -2,6 +2,8 @@
 
 COLOR_CHANNEL = "gray"        # "gray", "lab" (L channel) or "hsv" (V channel)
 
+MIN_LETTER_HEIGHT = 20        # pages with smaller letters are enlarged (in pixels)
+
 NOISE_FILTER = "median"       # "median", "gaussian", "bilateral" or "none"
 NOISE_KERNEL = 3              # odd number: 3, 5, 7
 
