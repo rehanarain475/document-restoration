@@ -1,0 +1,12 @@
+[theme]
+base = "light"
+primaryColor = "#8a4b1f"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f6f1e7"
+textColor = "#2b2420"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"     # hides the Deploy button

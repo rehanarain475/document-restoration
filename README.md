@@ -12,6 +12,7 @@ It uses digital image processing only (Python, OpenCV and NumPy), without machin
     pip install -r requirements.txt
 
 ## Run
+    python -m streamlit run app.py          open the web page
     python main.py                          select an image
     python main.py data/old/old_08.png      or give the path
     python experiments.py                   run all experiments
@@ -32,6 +33,7 @@ Put your own photos in `data/real`. All outputs are saved in `results`.
 | File | Work |
 |---|---|
 | `main.py` | Restores one page and shows every stage |
+| `app.py` | Web page: upload a page, see all stages, download the result |
 | `settings.py` | All values that can be changed |
 | `pipeline.py` | Image processing steps |
 | `features.py` | Contour features |
